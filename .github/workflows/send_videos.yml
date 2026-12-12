@@ -1,0 +1,36 @@
+name: Send Videos to Telegram
+
+on:
+  schedule:
+    - cron: "0 0 * * *" # Runs daily at 00:00 UTC
+  workflow_dispatch:
+    inputs:
+      username:
+        description: "RedGIFs username to fetch videos from"
+        required: true
+        default: "apple"
+        type: string
+
+jobs:
+  run-script:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run Telegram video script
+        env:
+          BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
+          CHAT_ID: ${{ secrets.CHAT_ID }}
+          REDGIFS_USERNAME: ${{ inputs.username || secrets.REDGIFS_USERNAME || 'apple' }}
+        run: python main.py
